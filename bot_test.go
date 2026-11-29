@@ -58,6 +58,24 @@ func TestHourlyRemindersAfterRestart(t *testing.T) {
 	}
 }
 
+func TestDoneWithoutTaskNumberKeepsTasks(t *testing.T) {
+	s, err := openStore(filepath.Join(t.TempDir(), "state.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	command(s, 1, "my_bot", "/add Первая задача")
+	command(s, 1, "my_bot", "/add Вторая задача")
+	before := command(s, 1, "my_bot", "/list")
+	for _, input := range []string{"/done", "/done@my_bot   "} {
+		if got := command(s, 1, "my_bot", input); !strings.HasPrefix(got, "Введите номер задачи") {
+			t.Errorf("%q: unexpected response: %q", input, got)
+		}
+		if got := command(s, 1, "my_bot", "/list"); got != before {
+			t.Fatalf("%q changed the task list: %q", input, got)
+		}
+	}
+}
+
 func TestFailedSaveDoesNotChangeState(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "state.json")
 	s, err := openStore(path)

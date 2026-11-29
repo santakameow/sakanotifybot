@@ -95,7 +95,7 @@ func command(s *store, id int64, username, input string) string {
 	case "/done":
 		taskID, err := strconv.Atoi(arg)
 		if err != nil || taskID < 1 {
-			return "Формат: /done номер. Номера можно посмотреть через /list."
+			return "Введите номер задачи, например: /done 1. Номера можно посмотреть через /list."
 		}
 		found, err := s.change(id, func(chat *chatState) bool {
 			for i, t := range chat.Tasks {
